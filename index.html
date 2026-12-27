@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحدي الأبطال الرياضي</title>
+<meta name="claude:search" content="مسابقة وألغاز رياضية لطلاب الصف الخامس والسادس. يتنافس فريقان على أسئلة التربية البدنية مع مؤقت ونقاط.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#0d5c46;--card:#fff;--ink:#12312a;--track:#c4472d;--gold:#ffc83d;--blue:#1f6fd1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#072f25;--card:#14241f;--ink:#f1f7f4;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#072f25;--card:#14241f;--ink:#f1f7f4;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;min-height:100vh}
+header{background:repeating-linear-gradient(var(--track) 0 22px,#fff 22px 25px);text-align:center;padding:14px}
+header div{display:inline-block;background:#fff;color:#12312a;border-radius:16px;padding:6px 28px;border:4px solid var(--gold)}
+h1,h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;margin:0}h1{font-size:clamp(1.6rem,6vw,2.6rem)}header p{margin:0;font-weight:800;color:var(--track)}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:var(--card);border-radius:24px;padding:22px;text-align:center;box-shadow:0 10px 0 #0004}
+button{font:800 1.15rem Cairo,Tahoma,sans-serif;cursor:pointer;border:0;border-radius:14px;padding:14px;background:var(--gold);color:#12312a}
+button:focus-visible{outline:4px solid var(--blue)}button:disabled{cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.opt{background:transparent;color:var(--ink);border:3px solid var(--blue)}
+.opt.ok{background:#1e9e55;border-color:#1e9e55;color:#fff}.opt.no{background:var(--track);border-color:var(--track);color:#fff}
+.opt.gone{visibility:hidden}
+.scores{display:flex;gap:10px;margin-bottom:14px}.team{flex:1;background:var(--card);border-radius:14px;padding:8px;text-align:center;font-weight:800;opacity:.6;border:4px solid transparent}
+.team.on{opacity:1;border-color:var(--gold)}.team b{display:block;font-size:2rem}
+.bar{height:14px;background:#8884;border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--track)}
+input{font:600 1.1rem Cairo,Tahoma;padding:10px;border-radius:12px;border:3px solid var(--blue);width:100%;text-align:center;margin-top:10px}
+.big{font-size:3.5rem;margin:6px}
+</style></head><body>
+<header><div><h1>مدرسة البيارق الأهلية</h1><p>كابتن أحمد غندر</p></div></header>
+<main id="app"></main>
+<script>
+// [فئة، سؤال، الإجابة الصحيحة، خطأ، خطأ، خطأ]
+const bank=[
+['⚽ كرة القدم','كم عدد لاعبي فريق كرة القدم داخل الملعب؟','11','9','10','12'],
+['🏀 كرة السلة','كم لاعباً من كل فريق داخل ملعب كرة السلة؟','5','6','7','4'],
+['🏐 الكرة الطائرة','كم لاعباً من كل فريق في الكرة الطائرة؟','6','5','7','8'],
+['🤾 كرة اليد','كم عدد لاعبي فريق كرة اليد داخل الملعب مع الحارس؟','7','5','6','11'],
+['🧩 لغز','أنا ريشة أطير فوق الشبكة، ولا ألمس الأرض إلا إذا أخطأ لاعب. ما لعبتي؟','الريشة الطائرة','التنس الأرضي','الكرة الطائرة','تنس الطاولة'],
+['🧩 لغز','يحملني عدّاء ثم يسلمني لزميله ليكمل السباق. من أنا؟','عصا التتابع','الصافرة','الميدالية','الحبل'],
+['🧩 لغز','لوني أحمر، إذا رفعني الحكم خرج اللاعب من المباراة. من أنا؟','البطاقة الحمراء','البطاقة الصفراء','راية التسلل','الصافرة'],
+['🔎 خمّن الرياضة','🏊‍♂️ 🌊 🥽','السباحة','الغوص الحر','التجديف','كرة الماء'],
+['🔎 خمّن الرياضة','🥋 🟫 🤼 بدلة وحزام','الجودو','الملاكمة','رفع الأثقال','المبارزة'],
+['❤️ الصحة','ما أول شيء نفعله قبل التمرين؟','الإحماء','الأكل الثقيل','النوم','الجري بأقصى سرعة'],
+['❤️ الصحة','ما أفضل شراب أثناء التمرين العادي؟','الماء','المشروب الغازي','مشروب الطاقة','القهوة'],
+['❤️ اللياقة','أي تمرين يحسّن المرونة؟','تمارين الإطالة','رفع الأثقال','الجلوس','سباق السرعة'],
+['❤️ اللياقة','ماذا يحدث لنبض القلب أثناء الجري؟','يزداد','يقل','يتوقف','لا يتغير'],
+['🏅 الأولمبياد','كم عدد حلقات الشعار الأولمبي؟','5','4','6','7'],
+['🏅 الأولمبياد','كل كم سنة تقام الألعاب الأولمبية الصيفية؟','4 سنوات','سنتين','3 سنوات','5 سنوات'],
+['🤝 الروح الرياضية','سقط منافسك أثناء اللعب، ماذا تفعل؟','أطمئن عليه وأساعده','أضحك عليه','أتجاهله','أشتكي منه']];
+const names=['الصقور','النمور'];let score,turn,i,qs,help,timer,left;
+const app=document.getElementById('app'),mix=a=>[...a].sort(()=>Math.random()-.5);
+let ac;function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function start(){app.innerHTML=`<div class="card"><div class="big">🏆</div><h2 class="big" style="font-size:2.4rem">تحدي الأبطال الرياضي</h2><p>فريقان يتناوبان على الأسئلة. لكل سؤال 25 ثانية، والإجابة السريعة تكسب نقاطاً أكثر. لكل فريق مساعدة «حذف إجابتين» مرة واحدة.</p><input id="a" value="${names[0]}" aria-label="اسم الفريق الأول"><input id="b" value="${names[1]}" aria-label="اسم الفريق الثاني"><div class="grid"><button id="go">ابدأ التحدي</button></div></div>`;
+go.onclick=()=>{names[0]=a.value||'الأول';names[1]=b.value||'الثاني';score=[0,0];help=[1,1];turn=0;i=0;qs=mix(bank);show()}}
+const board=()=>`<div class="scores">${names.map((n,k)=>`<div class="team ${k==turn?'on':''}"><span></span><b>${score[k]}</b></div>`).join('')}</div>`;
+function fill(){document.querySelectorAll('.team span').forEach((s,k)=>s.textContent=names[k])}
+function show(){const q=qs[i];left=25;
+app.innerHTML=board()+`<div class="card"><p>${q[0]} — السؤال ${i+1} من ${qs.length}</p><h2 style="font-size:1.8rem">${q[1]}</h2><div class="bar"><i id="t" style="width:100%"></i></div><div id="s">⏱️ 25</div><div class="grid">${mix(q.slice(2)).map(o=>`<button class="opt">${o}</button>`).join('')}</div><p id="msg" aria-live="polite"></p><button id="h" ${help[turn]?'':'disabled style="opacity:.4"'}>✂️ حذف إجابتين</button></div>`;fill();
+const opts=[...document.querySelectorAll('.opt')];opts.forEach(b=>b.onclick=()=>answer(b,opts));
+h.onclick=()=>{help[turn]=0;h.disabled=true;mix(opts.filter(b=>b.textContent!=q[2])).slice(0,2).forEach(b=>b.classList.add('gone'))};
+timer=setInterval(()=>{left--;s.textContent='⏱️ '+left;t.style.width=left*4+'%';if(left<=0)answer(null,opts)},1000)}
+function answer(btn,opts){clearInterval(timer);const good=qs[i][2];let win=btn&&btn.textContent==good;
+opts.forEach(b=>{b.disabled=true;if(b.textContent==good)b.classList.add('ok')});h.disabled=true;
+if(win){const p=10+Math.ceil(left/5);score[turn]+=p;msg.textContent='🎉 أحسنتم! +'+p;beep(880);document.querySelectorAll('.team b')[turn].textContent=score[turn]}
+else{if(btn)btn.classList.add('no');msg.textContent=(btn?'حاولوا في السؤال القادم 💪':'انتهى الوقت ⏰');beep(220)}
+const n=document.createElement('button');n.textContent=i+1<qs.length?'السؤال التالي':'إظهار النتيجة';n.onclick=()=>{i++;turn=1-turn;i<qs.length?show():end()};msg.after(n)}
+function end(){const d=score[0]-score[1];turn=d<0?1:0;app.innerHTML=board()+`<div class="card"><div class="big">${d?'🥇':'🤝'}</div><h2 id="w" style="font-size:2rem"></h2><p>كل من شارك بروح رياضية بطل.</p><button id="r">العب مرة أخرى</button></div>`;fill();w.textContent=d?'مبروك فريق '+names[turn]:'تعادل رائع بين الفريقين';r.onclick=start;beep(988)}
+start();
+</script></body></html>
